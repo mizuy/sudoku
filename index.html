@@ -45,6 +45,8 @@ h1{font-size:26px;line-height:1.05;margin:0;font-weight:700;white-space:nowrap;f
 .c.u{color:var(--pen)}
 .c.r{background:var(--area)}.c.s{background:var(--same)}.c.sel{background:var(--sel)}
 .c.x{color:var(--bad)}
+.c.one{box-shadow:inset 0 0 0 2.5px var(--pen)}
+.c.one .n{color:var(--pen)}
 .c:focus-visible{outline:3px solid var(--pen);outline-offset:-3px;z-index:1}
 .n{position:absolute;inset:2px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);font-size:clamp(10px,2.9vw,15px);color:var(--sub)}
 .n span{display:grid;place-items:center}
@@ -52,12 +54,20 @@ h1{font-size:26px;line-height:1.05;margin:0;font-weight:700;white-space:nowrap;f
 .board.hide .c{color:transparent!important}.board.hide .n{display:none}
 @keyframes pop{0%{transform:scale(.6)}70%{transform:scale(1.12)}100%{transform:scale(1)}}
 .c.pop{animation:pop .22s ease-out}
-.tools{display:grid;grid-template-columns:repeat(5,1fr);margin:22px 0 10px}
-.tools button{border:0;background:none;min-height:72px;white-space:nowrap;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:14px;color:var(--sub);position:relative;border-radius:12px}
+.tools{display:grid;grid-template-columns:repeat(6,1fr);margin:22px 0 10px}
+.tools button{border:0;background:none;min-height:72px;white-space:nowrap;font-size:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--sub);position:relative;border-radius:12px}
 .tools button:active{background:var(--chip)}
-.tools svg{width:34px;height:34px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tools svg{width:30px;height:30px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .badge{position:absolute;top:2px;left:calc(50% + 4px);background:var(--sub);color:var(--bg);font-size:11px;font-weight:700;border-radius:999px;padding:1px 7px}
 #tNote[aria-pressed=true] .badge{background:var(--pen);color:#fff}
+.pas{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:18px 0 0}
+.pas>span{flex-basis:100%;font-size:13px;color:var(--sub);margin-right:2px}
+.pas button{flex:1 1 40%;border:1.5px solid var(--line);background:none;border-radius:999px;min-height:40px;padding:4px 10px;font-size:13px;color:var(--sub);display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+.pas button i{font-style:normal;font-size:11px;font-weight:700;border-radius:999px;padding:0 6px;background:var(--chip)}
+.pas button[aria-pressed=true]{border-color:var(--pen);color:var(--pen)}
+.pas button[aria-pressed=true] i{background:var(--pen);color:#fff}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:14px;white-space:nowrap;opacity:0;pointer-events:none;transition:.2s}
+.toast.on{opacity:1;transform:translate(-50%,0)}
 .pad{display:grid;grid-template-columns:repeat(9,1fr);margin-top:8px}
 .pad button{border:0;background:none;min-height:76px;font-size:clamp(34px,10vw,50px);font-weight:400;color:var(--pen);line-height:1;border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center}
 .pad button:active{background:var(--chip)}
@@ -93,9 +103,12 @@ h1{font-size:26px;line-height:1.05;margin:0;font-weight:700;white-space:nowrap;f
 <button id="tErase"><svg viewBox="0 0 24 24"><path d="m8 20-4.3-4.3a1.5 1.5 0 0 1 0-2.1L13.6 3.7a1.5 1.5 0 0 1 2.1 0l4.6 4.6a1.5 1.5 0 0 1 0 2.1L11 20z"/><path d="M14 20h6"/><path d="m9 8.5 6.5 6.5"/></svg>消す</button>
 <button id="tNote" aria-pressed="false"><span class="badge" id="nb">OFF</span><svg viewBox="0 0 24 24"><path d="M3 21h8"/><path d="M15.5 4.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4z"/></svg>メモ</button>
 <button id="tAuto" aria-label="自動メモ：空きマスに候補を書き込む"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="2"/><path d="M9.2 3.5v17M14.8 3.5v17M3.5 9.2h17M3.5 14.8h17"/><path d="M19 1.5l.7 1.6 1.6.7-1.6.7-.7 1.6-.7-1.6-1.6-.7 1.6-.7z" fill="currentColor" stroke="none"/></svg>自動メモ</button>
+<button id="tFill" aria-label="候補が1つだけのマスを確定"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="2.5"/><path d="m8 12.5 3 3 5.5-6"/></svg>確定</button>
 <button id="tHint"><svg viewBox="0 0 24 24"><path d="M9 18h6"/><path d="M10 21.5h4"/><path d="M12 2.5a6.5 6.5 0 0 0-3.8 11.8c.5.4.8 1 .8 1.6V16h6v-.1c0-.6.3-1.2.8-1.6A6.5 6.5 0 0 0 12 2.5z"/></svg>ヒント</button>
 </div>
 <div class="pad" id="pad"></div>
+<div class="pas" id="pas" role="group" aria-label="パッシブのお助け"><span>パッシブ（ONの間ずっと効く）</span></div>
+<div class="toast" id="toast" role="status"></div>
 <div class="foot"><button class="ghost" id="newG">新しい問題</button></div>
 </div>
 <script>
@@ -115,24 +128,32 @@ function generate(clues){const sol=Array(81).fill(0);solve(sol,1,true);const p=s
 for(const i of shuf([...Array(81).keys()])){if(left<=clues)break;const v=p[i];p[i]=0;if(solve(p.slice(),2,false)!==1)p[i]=v;else left--}
 return{p,sol}}
 let st,sel=40,noteMode=false,paused=false;
-function fresh(lv){const {p,sol}=generate(LV[lv].clues);st={lv,given:p.map(v=>v>0),val:p.slice(),sol,notes:Array(81).fill(0),miss:0,time:0,hist:[],done:false,over:false};sel=40;paused=false;save();render()}
+const PAS=[{k:'auto',name:'自動メモ',def:false},{k:'fill',name:'自動確定',def:false},{k:'one',name:'1候補を強調',def:false},{k:'check',name:'間違いチェック',def:true}];
+let opt={};try{opt=JSON.parse(localStorage.getItem('sudoku-opt'))||{}}catch(e){}
+PAS.forEach(o=>{if(typeof opt[o.k]!=='boolean')opt[o.k]=o.def});
+const saveOpt=()=>{try{localStorage.setItem('sudoku-opt',JSON.stringify(opt))}catch(e){}};
+const known=()=>st.val.map((v,i)=>v&&(!opt.check||st.given[i]||v===st.sol[i])?v:0);
+function candMask(g,i){let m=0;for(const v of cands(g,i))m|=1<<v;return m}
+function shownNotes(){if(!opt.auto)return st.notes;const g=known();return st.val.map((v,i)=>v?0:candMask(g,i)&~st.elim[i])}
+function fresh(lv){const {p,sol}=generate(LV[lv].clues);st={lv,given:p.map(v=>v>0),val:p.slice(),sol,notes:Array(81).fill(0),elim:Array(81).fill(0),miss:0,time:0,hist:[],done:false,over:false};sel=40;paused=false;passive();save();render()}
 function save(){try{localStorage.setItem('sudoku-v2',JSON.stringify(st))}catch(e){}}
-function load(){try{const s=JSON.parse(localStorage.getItem('sudoku-v2'));if(s&&s.val&&s.val.length===81)return s}catch(e){}return null}
+function load(){try{const s=JSON.parse(localStorage.getItem('sudoku-v2'));if(s&&s.val&&s.val.length===81){if(!s.elim)s.elim=Array(81).fill(0);return s}}catch(e){}return null}
 for(let i=0;i<81;i++){const b=document.createElement('button');b.className='c';b.dataset.i=i;b.setAttribute('role','gridcell');b.tabIndex=-1;boardEl.appendChild(b)}
 const cells=[...boardEl.querySelectorAll('.c')];
 padEl.innerHTML=[1,2,3,4,5,6,7,8,9].map(n=>`<button data-n="${n}" aria-label="${n}を入力">${n}<small></small></button>`).join('');
 lvEl.innerHTML=LV.map((l,i)=>`<button data-lv="${i}" aria-pressed="false">${l.name}</button>`).join('');
 const fmt=t=>{const h=t/3600|0,m=(t/60|0)%60,s=t%60;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(s).padStart(2,'0')};
 function dialog(title,msg,btns){$('dT').textContent=title;$('dM').textContent=msg;$('dB').innerHTML=btns.map((b,i)=>`<button class="${i?'ghost':'wide'}" data-a="${b[1]}">${b[0]}</button>`).join('');$('dlg').classList.add('on')}
-function render(){const sv=st.val[sel];const sr=sel/9|0,sc=sel%9,sb=(sr/3|0)*3+(sc/3|0);
+function render(){const sv=st.val[sel];const NT=shownNotes();const g1=opt.one?known():null;const sr=sel/9|0,sc=sel%9,sb=(sr/3|0)*3+(sc/3|0);
 cells.forEach((el,i)=>{const r=i/9|0,c=i%9,b=(r/3|0)*3+(c/3|0),v=st.val[i];
 let cls='c';if(v&&!st.given[i])cls+=' u';
 if(i===sel)cls+=' sel';else if(v&&v===sv)cls+=' s';else if(r===sr||c===sc||b===sb)cls+=' r';
-if(v&&!st.given[i]&&v!==st.sol[i])cls+=' x';
+if(v&&opt.check&&!st.given[i]&&v!==st.sol[i])cls+=' x';
+if(g1&&!v){const m=opt.auto?NT[i]:candMask(g1,i);if(m&&!(m&(m-1)))cls+=' one'}
 if(el.classList.contains('pop'))cls+=' pop';
 el.className=cls;el.tabIndex=i===sel?0:-1;
 if(v){el.textContent=v;el.setAttribute('aria-label',`${r+1}行${c+1}列 ${v}`)}
-else{const m=st.notes[i];el.innerHTML=m?'<div class="n">'+[1,2,3,4,5,6,7,8,9].map(n=>`<span class="${n===sv?'m':''}">${m&1<<n?n:''}</span>`).join('')+'</div>':'';el.setAttribute('aria-label',`${r+1}行${c+1}列 空`)}});
+else{const m=NT[i];el.innerHTML=m?'<div class="n">'+[1,2,3,4,5,6,7,8,9].map(n=>`<span class="${n===sv?'m':''}">${m&1<<n?n:''}</span>`).join('')+'</div>':'';el.setAttribute('aria-label',`${r+1}行${c+1}列 空`)}});
 boardEl.classList.toggle('hide',paused);
 const cnt=Array(10).fill(0);st.val.forEach((v,i)=>{if(v&&v===st.sol[i])cnt[v]++});
 padEl.querySelectorAll('button').forEach(b=>{const n=+b.dataset.n,rest=9-cnt[n];b.disabled=rest<=0||st.done||st.over;b.querySelector('small').textContent=rest>0&&rest<9?rest:''});
@@ -141,33 +162,49 @@ $('sLv').textContent=LV[st.lv].name;$('sMiss').textContent=`${st.miss}/${MAXMISS
 $('tNote').setAttribute('aria-pressed',noteMode);$('nb').textContent=noteMode?'ON':'OFF';
 $('pIcon').innerHTML=paused?'<path d="M7 4.5v15l13-7.5z"/>':'<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>';
 $('sTime').textContent=fmt(st.time);
+$('pas').querySelectorAll('button').forEach(b=>{b.setAttribute('aria-pressed',opt[b.dataset.k]);b.querySelector('i').textContent=opt[b.dataset.k]?'ON':'OFF'});
+$('sMiss').parentElement.style.visibility=opt.check?'':'hidden';
 if(st.done)dialog('クリア！',`${LV[st.lv].name}・${fmt(st.time)}・間違い${st.miss}回`,[['次の問題','new']]);
 else if(st.over)dialog('ゲームオーバー',`間違いが${MAXMISS}回になりました`,[['もう一度だけ続ける','cont'],['新しい問題','new']]);
 else if(paused)dialog('一時停止中',`タイム ${fmt(st.time)}`,[['再開','resume']]);
 else $('dlg').classList.remove('on')}
 const busy=()=>st.done||st.over||paused;
-function push(){st.hist.push([st.val.slice(),st.notes.slice()]);if(st.hist.length>200)st.hist.shift()}
+function push(){st.hist.push([st.val.slice(),st.notes.slice(),st.elim.slice()]);if(st.hist.length>200)st.hist.shift()}
 function popAnim(i){const el=cells[i];el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop');setTimeout(()=>el.classList.remove('pop'),260)}
 function solved(){return st.val.every((v,i)=>v===st.sol[i])}
-function input(n){if(busy()||st.given[sel])return;
-if(noteMode){if(st.val[sel])return;push();st.notes[sel]^=1<<n}
-else{if(st.val[sel]===n)return;push();st.val[sel]=n;st.notes[sel]=0;
-if(n!==st.sol[sel]){st.miss++;if(st.miss>=MAXMISS)st.over=true}else{for(const p of peers[sel])st.notes[p]&=~(1<<n);popAnim(sel)}
+function place(i,n){st.val[i]=n;st.notes[i]=0;st.elim[i]=0;
+if(n!==st.sol[i]){if(opt.check){st.miss++;if(st.miss>=MAXMISS)st.over=true}}else{for(const p of peers[i])st.notes[p]&=~(1<<n);popAnim(i)}
 if(solved())st.done=true}
-save();render()}
-function erase(){if(busy()||st.given[sel])return;if(!st.val[sel]&&!st.notes[sel])return;push();st.val[sel]=0;st.notes[sel]=0;save();render()}
-function undo(){if(busy()||!st.hist.length)return;const [v,n]=st.hist.pop();st.val=v;st.notes=n;save();render()}
+function singles(){const NT=shownNotes();const out=[];for(let i=0;i<81;i++){const m=NT[i];if(!st.val[i]&&m&&!(m&(m-1)))out.push([i,Math.log2(m)])}return out}
+function fillSingles(){let c=0;for(const [i,n] of singles()){if(st.done||st.over)break;if(!st.val[i]){place(i,n);c++}}return c}
+function passive(){if(!opt.fill||!opt.auto)return;let k=0;while(!st.done&&!st.over&&fillSingles()&&k++<81);}
+function input(n){if(busy()||st.given[sel])return;
+if(noteMode){if(st.val[sel])return;push();if(opt.auto)st.elim[sel]^=1<<n;else st.notes[sel]^=1<<n}
+else{if(st.val[sel]===n)return;push();place(sel,n)}
+passive();save();render()}
+function confirmSingles(){if(busy())return;if(!singles().length){flash('候補が1つだけのマスはありません');return}push();fillSingles();passive();save();render()}
+let ft;function flash(t){const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(ft);ft=setTimeout(()=>el.classList.remove('on'),1600)}
+function erase(){if(busy()||st.given[sel])return;if(!st.val[sel]&&!st.notes[sel]&&!st.elim[sel])return;push();st.val[sel]=0;st.notes[sel]=0;st.elim[sel]=0;passive();save();render()}
+function undo(){if(busy()||!st.hist.length)return;const [v,n,el]=st.hist.pop();st.val=v;st.notes=n;if(el)st.elim=el;save();render()}
 function hint(){if(busy())return;let i=sel;if(st.given[i]||st.val[i]===st.sol[i]){const e=[...Array(81).keys()].filter(k=>st.val[k]!==st.sol[k]);if(!e.length)return;i=e[Math.random()*e.length|0]}
-sel=i;push();st.val[i]=st.sol[i];st.notes[i]=0;for(const p of peers[i])st.notes[p]&=~(1<<st.sol[i]);popAnim(i);if(solved())st.done=true;save();render()}
-function autoNotes(){if(busy())return;const g=st.val.map((v,i)=>v&&(st.given[i]||v===st.sol[i])?v:0);push();
-for(let i=0;i<81;i++){if(st.val[i]){continue}let m=0;for(const v of cands(g,i))m|=1<<v;st.notes[i]=m}save();render()}
+sel=i;push();st.val[i]=st.sol[i];st.notes[i]=0;for(const p of peers[i])st.notes[p]&=~(1<<st.sol[i]);popAnim(i);if(solved())st.done=true;passive();save();render()}
+function autoNotes(){if(busy())return;const g=known();push();st.elim.fill(0);
+for(let i=0;i<81;i++){if(st.val[i]){continue}let m=0;for(const v of cands(g,i))m|=1<<v;st.notes[i]=m}passive();save();render()}
 function move(d){const r=sel/9|0,c=sel%9;if(d==='ArrowUp')sel=((r+8)%9)*9+c;if(d==='ArrowDown')sel=((r+1)%9)*9+c;if(d==='ArrowLeft')sel=r*9+(c+8)%9;if(d==='ArrowRight')sel=r*9+(c+1)%9;render();cells[sel].focus()}
 function newGame(lv){$('dlg').classList.remove('on');$('sTime').textContent='作成中…';setTimeout(()=>fresh(lv),20)}
 boardEl.addEventListener('click',e=>{const b=e.target.closest('.c');if(!b||paused)return;sel=+b.dataset.i;render()});
 padEl.addEventListener('click',e=>{const b=e.target.closest('button');if(b)input(+b.dataset.n)});
 lvEl.addEventListener('click',e=>{const b=e.target.closest('button');if(b)newGame(+b.dataset.lv)});
 $('dB').addEventListener('click',e=>{const a=e.target.closest('button')?.dataset.a;if(a==='new')newGame(st.lv);if(a==='resume'){paused=false;render()}if(a==='cont'){st.over=false;st.miss=MAXMISS-1;save();render()}});
-$('tUndo').onclick=undo;$('tAuto').onclick=autoNotes;$('tErase').onclick=erase;$('tHint').onclick=hint;
+$('pas').insertAdjacentHTML('beforeend',PAS.map(o=>`<button data-k="${o.k}" aria-pressed="false">${o.name}<i>ON</i></button>`).join(''));
+$('pas').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;
+if(k==='auto'&&opt.auto){st.notes=shownNotes().slice();st.elim.fill(0);save()}
+if(k==='auto'&&!opt.auto)st.elim.fill(0);
+opt[k]=!opt[k];
+if(k==='fill'&&opt.fill&&!opt.auto){opt.auto=true;st.elim.fill(0)}
+if(k==='auto'&&!opt.auto&&opt.fill){opt.fill=false}
+saveOpt();if(!busy()&&opt.fill){push();passive();save()}render()});
+$('tUndo').onclick=undo;$('tFill').onclick=confirmSingles;$('tAuto').onclick=autoNotes;$('tErase').onclick=erase;$('tHint').onclick=hint;
 $('tNote').onclick=()=>{noteMode=!noteMode;render()};
 $('pause').onclick=()=>{if(st.done||st.over)return;paused=!paused;render()};
 $('newG').onclick=()=>newGame(st.lv);
@@ -179,6 +216,7 @@ else if(e.key==='0'||e.key==='Backspace'||e.key==='Delete'){erase();e.preventDef
 else if(e.key.startsWith('Arrow')){if(!paused)move(e.key);e.preventDefault()}
 else if(e.key==='n'||e.key==='N'){noteMode=!noteMode;render()}
 else if(e.key==='a'||e.key==='A'){autoNotes()}
+else if(e.key==='f'||e.key==='F'){confirmSingles()}
 else if(e.key===' '){$('pause').click();e.preventDefault()}});
 setInterval(()=>{if(st&&!busy()&&!document.hidden){st.time++;$('sTime').textContent=fmt(st.time);if(st.time%5===0)save()}},1000);
 const saved=load();if(saved){st=saved;render()}else fresh(1);
