@@ -54,7 +54,7 @@ h1{font-size:26px;line-height:1.05;margin:0;font-weight:700;white-space:nowrap;f
 .board.hide .c{color:transparent!important}.board.hide .n{display:none}
 @keyframes pop{0%{transform:scale(.6)}70%{transform:scale(1.12)}100%{transform:scale(1)}}
 .c.pop{animation:pop .22s ease-out}
-.tools{display:grid;grid-template-columns:repeat(6,1fr);margin:22px 0 10px}
+.tools{display:grid;grid-template-columns:repeat(4,1fr);margin:22px 0 10px}
 .tools button{border:0;background:none;min-height:72px;white-space:nowrap;font-size:13px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--sub);position:relative;border-radius:12px}
 .tools button:active{background:var(--chip)}
 .tools svg{width:30px;height:30px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -64,6 +64,7 @@ h1{font-size:26px;line-height:1.05;margin:0;font-weight:700;white-space:nowrap;f
 .pas>span{flex-basis:100%;font-size:13px;color:var(--sub);margin-right:2px}
 .pas button{flex:1 1 40%;border:1.5px solid var(--line);background:none;border-radius:999px;min-height:40px;padding:4px 10px;font-size:13px;color:var(--sub);display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
 .pas button i{font-style:normal;font-size:11px;font-weight:700;border-radius:999px;padding:0 6px;background:var(--chip)}
+.act button{color:var(--ink)}.act button:active{background:var(--chip)}
 .pas button[aria-pressed=true]{border-color:var(--pen);color:var(--pen)}
 .pas button[aria-pressed=true] i{background:var(--pen);color:#fff}
 .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:14px;white-space:nowrap;opacity:0;pointer-events:none;transition:.2s}
@@ -102,11 +103,11 @@ h1{font-size:26px;line-height:1.05;margin:0;font-weight:700;white-space:nowrap;f
 <button id="tUndo"><svg viewBox="0 0 24 24"><path d="M4 4v5h5"/><path d="M4.6 9A8 8 0 1 1 4 13"/></svg>元に戻す</button>
 <button id="tErase"><svg viewBox="0 0 24 24"><path d="m8 20-4.3-4.3a1.5 1.5 0 0 1 0-2.1L13.6 3.7a1.5 1.5 0 0 1 2.1 0l4.6 4.6a1.5 1.5 0 0 1 0 2.1L11 20z"/><path d="M14 20h6"/><path d="m9 8.5 6.5 6.5"/></svg>消す</button>
 <button id="tNote" aria-pressed="false"><span class="badge" id="nb">OFF</span><svg viewBox="0 0 24 24"><path d="M3 21h8"/><path d="M15.5 4.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4z"/></svg>メモ</button>
-<button id="tAuto" aria-label="自動メモ：空きマスに候補を書き込む"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="2"/><path d="M9.2 3.5v17M14.8 3.5v17M3.5 9.2h17M3.5 14.8h17"/><path d="M19 1.5l.7 1.6 1.6.7-1.6.7-.7 1.6-.7-1.6-1.6-.7 1.6-.7z" fill="currentColor" stroke="none"/></svg>自動メモ</button>
-<button id="tFill" aria-label="候補が1つだけのマスを確定"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="2.5"/><path d="m8 12.5 3 3 5.5-6"/></svg>確定</button>
 <button id="tHint"><svg viewBox="0 0 24 24"><path d="M9 18h6"/><path d="M10 21.5h4"/><path d="M12 2.5a6.5 6.5 0 0 0-3.8 11.8c.5.4.8 1 .8 1.6V16h6v-.1c0-.6.3-1.2.8-1.6A6.5 6.5 0 0 0 12 2.5z"/></svg>ヒント</button>
 </div>
 <div class="pad" id="pad"></div>
+<div class="pas act" id="act" role="group" aria-label="アクティブのお助け"><span>アクティブ（押すと1回効く）</span>
+<button id="tAuto">自動メモ</button><button id="tFill">確定</button><button id="tHid">隠れ候補</button><button id="tNak">ペア・トリプル</button></div>
 <div class="pas" id="pas" role="group" aria-label="パッシブのお助け"><span>パッシブ（ONの間ずっと効く）</span></div>
 <div class="toast" id="toast" role="status"></div>
 <div class="foot"><button class="ghost" id="newG">新しい問題</button></div>
@@ -128,7 +129,7 @@ function generate(clues){const sol=Array(81).fill(0);solve(sol,1,true);const p=s
 for(const i of shuf([...Array(81).keys()])){if(left<=clues)break;const v=p[i];p[i]=0;if(solve(p.slice(),2,false)!==1)p[i]=v;else left--}
 return{p,sol}}
 let st,sel=40,noteMode=false,paused=false;
-const PAS=[{k:'auto',name:'自動メモ',def:false},{k:'fill',name:'自動確定',def:false},{k:'one',name:'1候補を強調',def:false},{k:'check',name:'間違いチェック',def:true}];
+const PAS=[{k:'auto',name:'自動メモ',def:false},{k:'fill',name:'自動確定',def:false},{k:'hid',name:'隠れ候補',def:false},{k:'nak',name:'ペア・トリプル',def:false},{k:'one',name:'1候補を強調',def:false},{k:'check',name:'間違いチェック',def:true}];
 let opt={};try{opt=JSON.parse(localStorage.getItem('sudoku-opt'))||{}}catch(e){}
 PAS.forEach(o=>{if(typeof opt[o.k]!=='boolean')opt[o.k]=o.def});
 const saveOpt=()=>{try{localStorage.setItem('sudoku-opt',JSON.stringify(opt))}catch(e){}};
@@ -177,7 +178,29 @@ if(n!==st.sol[i]){if(opt.check){st.miss++;if(st.miss>=MAXMISS)st.over=true}}else
 if(solved())st.done=true}
 function singles(){const NT=shownNotes();const out=[];for(let i=0;i<81;i++){const m=NT[i];if(!st.val[i]&&m&&!(m&(m-1)))out.push([i,Math.log2(m)])}return out}
 function fillSingles(){let c=0;for(const [i,n] of singles()){if(st.done||st.over)break;if(!st.val[i]){place(i,n);c++}}return c}
-function passive(){if(!opt.fill||!opt.auto)return;let k=0;while(!st.done&&!st.over&&fillSingles()&&k++<81);}
+const UNITS=[];for(let k=0;k<9;k++){const R=[],C=[],B=[];for(let j=0;j<9;j++){R.push(k*9+j);C.push(j*9+k);B.push(((k/3|0)*3+(j/3|0))*9+(k%3)*3+j%3)}UNITS.push(R,C,B)}
+const bits=m=>{let c=0;while(m){m&=m-1;c++}return c};
+function combos(a,n){const out=[];const rec=(s,cur)=>{if(cur.length===n){out.push(cur.slice());return}for(let k=s;k<a.length;k++){cur.push(a[k]);rec(k+1,cur);cur.pop()}};rec(0,[]);return out}
+function rmNote(i,m){if(opt.auto)st.elim[i]|=m;else st.notes[i]&=~m}
+// 隠れ候補: N種類の数字がユニット内のN箇所にしかない → そのマスの他の候補を消す
+function hidden(){const NT=shownNotes();let c=0;
+for(const U of UNITS){const E=U.filter(i=>!st.val[i]);if(!E.length||E.some(i=>!NT[i]))continue;
+const D=[];for(let d=1;d<=9;d++)if(E.some(i=>NT[i]&1<<d))D.push(d);
+for(let n=1;n<=3;n++)for(const ds of combos(D,n)){let dm=0;for(const d of ds)dm|=1<<d;const pos=E.filter(i=>NT[i]&dm);
+if(pos.length!==n||!ds.every(d=>pos.some(i=>NT[i]&1<<d)))continue;
+for(const i of pos){const x=NT[i]&~dm;if(x){rmNote(i,x);NT[i]&=dm;c++}}}}
+return c}
+// ペア・トリプル: N箇所の候補がN種類だけ → ユニット内の他のマスからその数字を消す
+function naked(){const NT=shownNotes();let c=0;
+for(const U of UNITS){const E=U.filter(i=>!st.val[i]&&NT[i]);
+for(let n=2;n<=3;n++)for(const cs of combos(E.filter(i=>bits(NT[i])<=n),n)){let um=0;for(const i of cs)um|=NT[i];if(bits(um)!==n)continue;
+for(const i of E){if(cs.includes(i))continue;const x=NT[i]&um;if(x){rmNote(i,x);NT[i]&=~um;c++}}}}
+return c}
+function passive(){if(!opt.auto||!(opt.fill||opt.hid||opt.nak))return;let k=0,ch=1;
+while(ch&&!st.done&&!st.over&&k++<200){ch=0;if(opt.fill)ch+=fillSingles();if(!ch&&opt.hid)ch+=hidden();if(!ch&&opt.nak)ch+=naked()}}
+function activeStep(fn,msg){if(busy())return;if(!Object.values(shownNotes()).some(x=>x)){flash('先にメモを書いてください');return}
+const snap=[st.val.slice(),st.notes.slice(),st.elim.slice()];const c=fn();if(!c){flash(msg);return}
+st.hist.push(snap);if(st.hist.length>200)st.hist.shift();passive();save();render()}
 function input(n){if(busy()||st.given[sel])return;
 if(noteMode){if(st.val[sel])return;push();if(opt.auto)st.elim[sel]^=1<<n;else st.notes[sel]^=1<<n}
 else{if(st.val[sel]===n)return;push();place(sel,n)}
@@ -201,10 +224,10 @@ $('pas').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
 if(k==='auto'&&opt.auto){st.notes=shownNotes().slice();st.elim.fill(0);save()}
 if(k==='auto'&&!opt.auto)st.elim.fill(0);
 opt[k]=!opt[k];
-if(k==='fill'&&opt.fill&&!opt.auto){opt.auto=true;st.elim.fill(0)}
-if(k==='auto'&&!opt.auto&&opt.fill){opt.fill=false}
-saveOpt();if(!busy()&&opt.fill){push();passive();save()}render()});
-$('tUndo').onclick=undo;$('tFill').onclick=confirmSingles;$('tAuto').onclick=autoNotes;$('tErase').onclick=erase;$('tHint').onclick=hint;
+if(['fill','hid','nak'].includes(k)&&opt[k]&&!opt.auto){opt.auto=true;st.elim.fill(0)}
+if(k==='auto'&&!opt.auto){opt.fill=opt.hid=opt.nak=false}
+saveOpt();if(!busy()&&opt.auto&&(opt.fill||opt.hid||opt.nak)){push();passive();save()}render()});
+$('tUndo').onclick=undo;$('tHid').onclick=()=>activeStep(hidden,'消せる候補はありません（隠れ候補）');$('tNak').onclick=()=>activeStep(naked,'消せる候補はありません（ペア・トリプル）');$('tFill').onclick=confirmSingles;$('tAuto').onclick=autoNotes;$('tErase').onclick=erase;$('tHint').onclick=hint;
 $('tNote').onclick=()=>{noteMode=!noteMode;render()};
 $('pause').onclick=()=>{if(st.done||st.over)return;paused=!paused;render()};
 $('newG').onclick=()=>newGame(st.lv);
