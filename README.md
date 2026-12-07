@@ -18,3 +18,20 @@
 - キーボード操作：矢印で移動、1〜9で入力、0 / Delete で消去、N でメモ切替、A で自動メモ、F で確定、H でヒント、Ctrl+Z で戻す、Space で一時停止。
 
 GitHub Pages を有効にすると（Settings → Pages → ブランチ `master`、フォルダ `/`）、スマホからURLで遊べます。
+
+## 解法練習の問題集（練習モードの土台）
+
+`practice.js` は、手筋ごとに「その手筋を使わないと進めない局面」を作るエンジンです。
+
+- 手筋 T（レベル L）の問題 = レベル L 未満の手筋を全部使ってももう進めず、T を使うと進む盤面（確定値＋候補）。
+- Lv1 は同じレベル内の順番も前提に入れます（ラストワン → ヒドゥンシングル → ネイキッドシングル）。
+- `exclusive: true` は、同じレベルの他の手筋でも進めない問題です。`alsoWorks` に同じレベルで効く他の手筋が入ります。
+- 作り方：答えが1つの極小問題を作り、毎回「進める中でいちばん易しいレベル」の手で1手ずつ解きながら、条件に合う局面を集めます。どの局面も答えと照らして検算しています。
+
+```
+node tools/build-practice.js 20 420 1   # 1手筋20問・最大420秒・シード1 → practice-data.js
+node tools/check-practice.js            # 問題集を全部検算
+```
+
+ブラウザでは `engine.js` → `practice.js` → `practice-data.js` の順に読み込みます。
+`SudokuPracticeData.bank[手筋id]` が問題の配列、`SudokuPractice.toCtx(問題)` で盤面、`SudokuPractice.check(問題, V, C)` で「その手筋で進めたか」を判定、`SudokuPractice.generate(手筋id)` でその場で1問作れます。
