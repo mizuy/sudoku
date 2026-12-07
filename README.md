@@ -35,3 +35,14 @@ node tools/check-practice.js            # 問題集を全部検算
 
 ブラウザでは `engine.js` → `practice.js` → `practice-data.js` の順に読み込みます。
 `SudokuPracticeData.bank[手筋id]` が問題の配列、`SudokuPractice.toCtx(問題)` で盤面、`SudokuPractice.check(問題, V, C)` で「その手筋で進めたか」を判定、`SudokuPractice.generate(手筋id)` でその場で1問作れます。
+
+## 解法の使用統計（`stats/`）
+
+アプリと同じ方法で問題を作り、レベル別ソルバー（進める最低レベルの手筋で1手ずつ）で解いて、どの手筋がどれだけ必要かを数えます。
+
+```
+node stats/run.js <各難易度の問題数> out.json [seed]
+node stats/agg.js out.json ... summary.json
+```
+
+`summary_level.json`（難易度ごとに必要な最高レベルの割合）と `summary_tech.json`（手筋ごとの使用率・必須率）が結果です。
